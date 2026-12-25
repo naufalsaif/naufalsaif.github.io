@@ -1,7 +1,7 @@
 // Menulis teks papan nama; dipakai oleh dunia 3D dan foto pembuka.
 const signFont = (px) => `400 ${px}px Caprasimo, "Cooper Black", Georgia, serif`;
 
-// Menulis teks sebesar mungkin di dalam kotak; nama panjang dipecah jadi dua baris. outline: ikut digambar garis tepinya.
+// Menulis teks sebesar mungkin di dalam kotak; nama panjang dipecah jadi dua baris. outline: ikut digambar garis tepinya. Hasilnya: ukuran huruf yang terpakai.
 export function fitText(ctx, text, x, y, w, h, maxLines = 1, outline = false) {
   const words = text.trim().split(/\s+/);
   const layouts = [[words.join(' ')]];
@@ -21,4 +21,5 @@ export function fitText(ctx, text, x, y, w, h, maxLines = 1, outline = false) {
     if (outline) ctx.strokeText(line, ...at);
     ctx.fillText(line, ...at);
   });
+  return best.px;
 }

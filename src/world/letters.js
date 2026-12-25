@@ -81,10 +81,10 @@ function shapes(text, w, h, lines, slack) {
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [Math.ceil(w * px) + 8, Math.ceil(h * px) + 8];
   const pen = canvas.getContext('2d', { willReadFrequently: true });
-  fitText(pen, text, 4, 4, w * px, h * px, lines);
+  const size = fitText(pen, text, 4, 4, w * px, h * px, lines) / px;
   const { data } = pen.getImageData(0, 0, canvas.width, canvas.height);
   const loops = trace(data, canvas.width, canvas.height).map((loop) => {
-    const points = thin(loop, slack * px).map(([x, y]) => new THREE.Vector2((x - canvas.width / 2) / px, (canvas.height / 2 - y) / px));
+    const points = thin(loop, Math.min(slack, size * 0.004) * px).map(([x, y]) => new THREE.Vector2((x - canvas.width / 2) / px, (canvas.height / 2 - y) / px));
     return { points, area: THREE.ShapeUtils.area(points) };
   });
   // Garis luar berputar searah jarum jam; yang sebaliknya adalah lubang (misalnya di huruf A)
@@ -93,7 +93,7 @@ function shapes(text, w, h, lines, slack) {
     const home = outer.filter((o) => inside(points[0], o.points)).sort((a, b) => b.area - a.area)[0];
     home?.shape.holes.push(new THREE.Path(points));
   }
-  return outer.map(({ shape }) => shape);
+  return { outline: outer.map(({ shape }) => shape), size };
 }
 function inside({ x, y }, points) {
   let yes = false;
@@ -165,9 +165,11 @@ function front(g) {
 // Satu tulisan siap pakai untuk bahan bersama. Punggung huruf di z = 0, mukanya di z = depth.
 // slack: simpangan garis tepi yang boleh hilang, dalam meter. round: lengkung tepi huruf, dikecilkan untuk tulisan kecil. edge: warna alas yang sedikit lebih lebar di belakang huruf, supaya tulisan terbaca di atas pola
 export function letters(text, w, h, { depth = 0.12, color = '#fff6dc', edge, grow = 0.06, lines = 1, slack = h * 0.006, round = 0.05 } = {}) {
-  const outline = shapes(text, w, h, lines, slack);
+  const { outline, size: letter } = shapes(text, w, h, lines, slack);
+  // Lengkung yang terlalu besar menutup celah huruf, misalnya di Z dan N
+  const curve = Math.min(round, letter * 0.022);
   const solid = (deep, size, back, hue, segments) => {
-    const bevel = Math.min(deep * 0.42, round);
+    const bevel = Math.min(deep * 0.42, curve);
     const g = new THREE.ExtrudeGeometry(outline, { depth: deep - bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: size - bevel, bevelSegments: segments, curveSegments: 1 });
     return dress(toCreasedNormals(front(g).translate(0, 0, back), 0.75), hue, { shade: (x, y, z) => 0.43 + 0.57 * THREE.MathUtils.clamp((z - back) / deep, 0, 1) });
   };
