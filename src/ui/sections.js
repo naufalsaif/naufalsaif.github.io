@@ -1,16 +1,19 @@
 // Membuat isi halaman (HTML biasa) dari content.js.
-// Isi tetap terbaca oleh pembaca layar, mesin pencari, dan browser tanpa WebGL.
+// Dijalankan saat build (vite.config.js), jadi isinya sudah ada di HTML sebelum JavaScript berjalan:
+// terbaca oleh pembaca layar, mesin pencari, mesin AI, dan browser tanpa WebGL.
+
+const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function el(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (value === undefined || value === false) continue;
-    if (key === 'class') node.className = value;
-    else node.setAttribute(key, value === true ? '' : value);
-  }
-  node.append(...children.flat(Infinity).filter(Boolean));
-  return node;
+  const attributes = Object.entries(props)
+    .filter(([, value]) => value !== undefined && value !== false)
+    .map(([key, value]) => ` ${key}="${value === true ? '' : escape(value)}"`);
+  const inside = children.flat(Infinity).filter(Boolean).map((child) => child.html ?? escape(child));
+  return { html: `<${tag}${attributes.join('')}>${inside.join('')}${tag === 'wbr' ? '' : `</${tag}>`}` };
 }
+
+// Papan gerbang memakai huruf besar semua; di teks halaman lebih enak dibaca dengan huruf biasa
+export const readable = (text) => (text === text.toUpperCase() ? text.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : text);
 
 const isWeb = (url) => /^https?:/.test(url);
 const linkProps = (url) => (isWeb(url) ? { href: url, target: '_blank', rel: 'noopener' } : { href: url });
@@ -24,7 +27,7 @@ const ticket = (color, ...children) =>
     'div',
     { class: `ticket ticket--${color}` },
     el('div', { class: 'ticket__body' }, ...children),
-    el('div', { class: 'ticket__stub', 'aria-hidden': 'true' }, 'Pasar malam'),
+    el('div', { class: 'ticket__stub', 'aria-hidden': 'true' }),
   );
 
 // Bianglala kecil di tombolnya: rodanya berputar, kedelapan gondolanya tetap tegak
@@ -39,18 +42,23 @@ export const STOPS = [
   { id: 'kontak', label: 'Kontak' },
 ];
 
-export function renderSections(main, content) {
+export function renderSections(content) {
   const gate = el(
     'section',
     { id: 'gerbang', class: 'stop stop--gate' },
-    el('h1', { class: 'unseen' }, content.nama, el('small', {}, content.peran)),
+    el('h1', { class: 'unseen' }, `${readable(content.nama)}, ${readable(content.peran)}`),
     el('a', { class: 'push', href: '#tentang' }, 'Masuk'),
   );
 
   const about = el(
     'section',
     { id: 'tentang', class: 'stop stop--left' },
-    ticket('red', el('h2', {}, 'Tentang saya'), ...content.tentang.map((text) => el('p', {}, text))),
+    ticket(
+      'red',
+      el('h2', {}, 'Tentang saya'),
+      el('p', {}, content.tentang.pembuka),
+      el('dl', { class: 'facts' }, content.tentang.fakta.map(({ label, nilai }) => el('div', {}, el('dt', {}, label), el('dd', {}, nilai)))),
+    ),
   );
 
   const skills = el(
@@ -106,11 +114,7 @@ export function renderSections(main, content) {
     ),
   );
 
-  main.append(gate, about, skills, projects, contact);
+  return [gate, about, skills, projects, contact].map((section) => section.html).join('\n');
 }
 
-export function renderNav(content) {
-  const nav = document.querySelector('.bar nav');
-  nav.append(...STOPS.slice(1).map((stop) => el('a', { href: `#${stop.id}`, 'data-stop': stop.id }, stop.label)));
-  document.title = `${content.nama} · ${content.peran}`;
-}
+export const renderNav = () => STOPS.slice(1).map((stop) => el('a', { href: `#${stop.id}`, 'data-stop': stop.id }, stop.label).html).join('');

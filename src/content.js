@@ -6,15 +6,31 @@ export const content = {
   nama: 'MUHAMMAD NAUFAL SAIF ALFAUZAN',
   peran: 'FULL STACK DEVELOPER',
 
+  // Untuk Google, mesin AI, dan kartu saat tautannya dibagikan
+  pencarian: {
+    alamat: 'https://naufalsaif.my.id/',
+    judul: 'Muhammad Naufal Saif Alfauzan – Full Stack Developer di Bogor',
+    deskripsi: 'Portofolio Muhammad Naufal Saif Alfauzan, Full Stack Developer dari Bogor: aplikasi web dan mobile dengan Laravel, React, dan React Native.',
+    panggilan: 'Naufal Saif',
+    kota: 'Bogor',
+    kampus: 'Universitas Bina Insani',
+    sertifikat: { nama: 'Pengembang Web Pratama (Junior Web Developer)', penerbit: 'Badan Nasional Sertifikasi Profesi (BNSP)' },
+  },
+
   // Opsional. Taruh foto wajah di folder public/, mis. 'foto.jpg'.
   // Foto itu akan muncul di lubang papan foto. Kosongkan untuk memakai orang contoh.
   foto: '',
 
-  tentang: [
-    'Full Stack Developer dari Bogor, lulusan Teknik Informatika Universitas Bina Insani (IPK 3,70) dan bersertifikat BNSP. Saya membangun aplikasi web dan mobile secara utuh, dari rancangan database sampai rilis ke pengguna.',
-    'Saat magang di PT Vetencode Pradani Abadi, saya mengembangkan RESTful API dan integrasi payment gateway. Karya saya juga bisa langsung dicoba: CATU di Google Play dan NSL Studio Blog, website berita dua bahasa.',
-    'Saya mengutamakan kode yang rapi dan mudah dirawat, cepat mempelajari teknologi baru, dan nyaman bekerja dalam tim.',
-  ],
+  // Satu paragraf pembuka, lalu fakta singkat yang mudah dipindai
+  tentang: {
+    pembuka: 'Full Stack Developer dari Bogor yang membangun aplikasi web dan mobile secara utuh, dari rancangan database sampai rilis.',
+    fakta: [
+      { label: 'Pengalaman', nilai: 'Magang di PT Vetencode Pradani Abadi (2024): RESTful API dan payment gateway. Freelance web developer (2023).' },
+      { label: 'Karya rilis', nilai: 'CATU di Google Play dan NSL Studio Blog.' },
+      { label: 'Pendidikan', nilai: 'Teknik Informatika, Universitas Bina Insani, IPK 3,70.' },
+      { label: 'Sertifikat', nilai: 'BNSP Junior Web Developer (2025).' },
+    ],
+  },
 
   // Setiap keahlian juga tertulis di mahkota komidi putar.
   keahlian: [

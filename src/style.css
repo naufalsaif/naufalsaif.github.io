@@ -318,6 +318,11 @@ main {
   color: var(--ink);
 }
 
+/* Isinya paling panjang. :where membuat aturan untuk HP di bawah tetap menang */
+:where(#tentang) .ticket {
+  width: min(34rem, 47vw);
+}
+
 .ticket::before {
   content: '';
   position: absolute;
@@ -351,6 +356,11 @@ main {
   white-space: nowrap;
   writing-mode: vertical-rl;
   border-image: var(--stub) 40 24 40 27 fill / 40px 24px 40px 27px;
+}
+
+/* Hiasan saja, jadi tidak ikut menjadi teks halaman */
+.ticket__stub::after {
+  content: 'Pasar malam';
 }
 
 /* Lubang-lubang di garis sobek, dari takik atas sampai takik bawah */
@@ -407,6 +417,7 @@ main {
 }
 
 .tip,
+.facts > div,
 .contacts li + li {
   border-top: 2px solid #efd5a5;
 }
@@ -414,6 +425,33 @@ main {
 .tip {
   margin-top: 0.3rem;
   padding-top: 0.9rem;
+}
+
+/* Fakta singkat: keterangan di kiri, isinya di kanan */
+.facts {
+  margin: 0.1rem 0 0;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 6.4rem 1fr;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  line-height: 1.4;
+}
+
+.facts > div:last-child {
+  padding-bottom: 0;
+}
+
+.facts dt {
+  color: var(--title);
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+  text-wrap: pretty;
 }
 
 .skills {
@@ -463,6 +501,7 @@ main {
 
 /* Karcis sempit: keterangan ditaruh di atas isinya supaya alamat panjang tidak terpotong */
 @container (max-width: 21.5rem) {
+  .facts > div,
   .contacts a {
     grid-template-columns: 1fr;
   }

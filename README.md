@@ -8,3 +8,5 @@ npm run dev
 ```
 
 Semua isi halaman (tentang, keahlian, proyek, kontak) ada di `src/content.js`. Gambar proyek ada di `public/`.
+
+Judul, deskripsi, data terstruktur, dan `sitemap.xml` untuk mesin pencari dibuat otomatis saat build dari berkas yang sama (`src/ui/head.js`).

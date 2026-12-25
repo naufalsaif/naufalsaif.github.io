@@ -1,7 +1,7 @@
 import { content } from './content.js';
 import { createAudio } from './audio.js';
 import { drawCover } from './ui/cover.js';
-import { renderNav, renderSections, STOPS } from './ui/sections.js';
+import { STOPS } from './ui/sections.js';
 
 const root = document.documentElement;
 const main = document.querySelector('main');
@@ -15,8 +15,6 @@ const worldScript = window.WebGL2RenderingContext ? import('./world/index.js') :
 worldScript.catch(() => {}); // dilaporkan oleh startWorld
 
 drawCover(document.querySelector('.cover canvas'), content);
-renderNav(content);
-renderSections(main, content);
 
 /* ---------- Posisi gulir -> perhentian (0..4) ---------- */
 
