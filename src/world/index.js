@@ -57,7 +57,7 @@ export async function createWorld({ canvas, content, reduced, onBurst }) {
   // Resolusi menyesuaikan kemampuan komputer pengunjung
   const quality = { ratio: 1, max: 1, sum: 0, frames: 0, shadowEvery: window.innerWidth < 760 ? 4 : 2 };
   let size = { w: 0, h: 0 };
-  resize(window.innerWidth, window.innerHeight); // selagi kartu grafisnya belum sibuk
+  resize(window.innerWidth, canvas.clientHeight); // selagi kartu grafisnya belum sibuk
 
   const scene = new THREE.Scene();
 

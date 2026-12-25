@@ -28,7 +28,7 @@ export function renderHead(content) {
 
 // Siapa orangnya, apa keahliannya, dan apa karyanya. Hanya memuat hal yang juga terbaca di halaman.
 function schema(content) {
-  const { alamat, judul, deskripsi, panggilan, kota, kampus, sertifikat } = content.pencarian;
+  const { alamat, judul, deskripsi, panggilan, kota, kampus, pekerjaan, sertifikat } = content.pencarian;
   const [site, page, person] = ['situs', 'halaman', 'orang'].map((id) => `${alamat}#${id}`);
   const skills = [...content.keahlian.flatMap((group) => group.isi), ...content.proyek.flatMap((project) => project.teknologi)];
   return {
@@ -43,6 +43,13 @@ function schema(content) {
         alternateName: panggilan,
         url: alamat,
         jobTitle: readable(content.peran),
+        worksFor: {
+          '@type': 'OrganizationRole',
+          roleName: pekerjaan.jabatan,
+          startDate: pekerjaan.mulai,
+          endDate: pekerjaan.selesai,
+          worksFor: { '@type': 'Organization', name: pekerjaan.tempat },
+        },
         description: content.tentang.pembuka,
         address: { '@type': 'PostalAddress', addressLocality: kota, addressCountry: 'ID' },
         alumniOf: { '@type': 'CollegeOrUniversity', name: kampus },

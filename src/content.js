@@ -14,6 +14,7 @@ export const content = {
     panggilan: 'Naufal Saif',
     kota: 'Bogor',
     kampus: 'Universitas Bina Insani',
+    pekerjaan: { jabatan: 'Full Stack Web Developer', tempat: 'RS UMMI', mulai: '2026-08', selesai: '2027-02' },
     sertifikat: { nama: 'Pengembang Web Pratama (Junior Web Developer)', penerbit: 'Badan Nasional Sertifikasi Profesi (BNSP)' },
   },
 
@@ -25,8 +26,9 @@ export const content = {
   tentang: {
     pembuka: 'Full Stack Developer dari Bogor yang membangun aplikasi web dan mobile secara utuh, dari rancangan database sampai rilis.',
     fakta: [
+      { label: 'Saat ini', nilai: 'Full Stack Web Developer di RS UMMI (Agu 2026 – Feb 2027).' },
       { label: 'Pengalaman', nilai: 'Magang di PT Vetencode Pradani Abadi (2024): RESTful API dan payment gateway. Freelance web developer (2023).' },
-      { label: 'Karya rilis', nilai: 'CATU di Google Play dan NSL Studio Blog.' },
+      { label: 'Karya rilis', nilai: 'CATU (Google Play), NSL Studio Blog.' },
       { label: 'Pendidikan', nilai: 'Teknik Informatika, Universitas Bina Insani, IPK 3,70.' },
       { label: 'Sertifikat', nilai: 'BNSP Junior Web Developer (2025).' },
     ],

@@ -17,6 +17,8 @@ const STOPS = [
 
 const RIDE_IN = 1.8; // detik berpindah ke kursi gondola
 
+const upright = matchMedia('(max-width: 760px), (max-aspect-ratio: 9/10)'); // sama dengan @media di style.css
+
 export function createRig(camera) {
   let legs = [];
   let stops = [];
@@ -39,7 +41,7 @@ export function createRig(camera) {
 
   function resize(w, h) {
     size = { w, h };
-    tall = w <= 760 || w / h <= 0.9; // sama dengan @media di style.css
+    tall = upright.matches;
     camera.aspect = w / h;
     // Di layar yang kurang lebar pandangannya dibuka, supaya tepi kiri dan kanannya tetap seluas di layar lebar
     fov = tall ? 64 : Math.max(42, THREE.MathUtils.radToDeg(2 * Math.atan(0.643 / camera.aspect)));

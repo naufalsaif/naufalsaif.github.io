@@ -54,6 +54,27 @@ function markNav(stop) {
   }
 }
 
+/* ---------- Area tombol HP ----------
+   Pada navigasi tiga tombol, Chrome di Android tidak mengizinkan website menggambar di belakang tombolnya.
+   Area itu diisi warna dasar halaman, jadi warnanya disamakan dengan jalan bata di tepi bawah adegan, untuk tiap perhentian */
+const GROUND = [
+  [210, 142, 111],
+  [214, 144, 108],
+  [210, 132, 102],
+  [210, 129, 96],
+  [170, 104, 84],
+];
+const CABIN = [230, 202, 179];
+
+let edge = '';
+function paintEdge(stop, riding) {
+  const at = Math.round(Math.min(4, Math.max(0, stop || 0)) * 8) / 8;
+  const from = Math.min(GROUND.length - 2, Math.floor(at));
+  const mix = GROUND[from].map((value, i) => Math.round(value + (GROUND[from + 1][i] - value) * (at - from)));
+  const color = `rgb(${(riding ? CABIN : mix).join(' ')})`;
+  if (color !== edge) document.body.style.backgroundColor = edge = color;
+}
+
 measure();
 new ResizeObserver(measure).observe(main);
 addEventListener('scroll', () => markNav(readScroll().stop), { passive: true });
@@ -83,7 +104,7 @@ async function startWorld() {
 
   const resize = () => {
     measure();
-    world.resize(window.innerWidth, window.innerHeight);
+    world.resize(window.innerWidth, canvas.clientHeight);
   };
   resize();
   addEventListener('resize', resize);
@@ -114,6 +135,7 @@ async function startWorld() {
     const { stop, project } = readScroll();
     world.state.target = stop;
     world.state.project = project;
+    paintEdge(stop, world.state.riding);
     if (world.render(ms) && world.state.riding) setRide(false);
     if (stop > 3.8 && (ringIn -= ms) < 0) {
       ringIn = 9000;
@@ -128,7 +150,7 @@ async function startWorld() {
 
 function pointerControls(world) {
   let drag = null;
-  const ndc = (event) => [(event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2];
+  const ndc = (event) => [(event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / canvas.clientHeight) * 2];
 
   addEventListener('pointermove', (event) => {
     if (event.pointerType === 'mouse' || drag) world.pointer.set(...ndc(event));
