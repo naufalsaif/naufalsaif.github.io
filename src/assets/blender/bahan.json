@@ -1,0 +1,304 @@
+{
+ "ubin": [
+  "polos",
+  "cat",
+  "kayu",
+  "plester",
+  "batu",
+  "emas",
+  "kain",
+  "terpal",
+  "daun",
+  "kulit",
+  "rambut",
+  "rajut",
+  "anyam",
+  "mata",
+  "kawung",
+  "parang",
+  "kotak",
+  "bunga",
+  "garis",
+  "umbul",
+  "rumput"
+ ],
+ "motif": [
+  "#ffffff",
+  "#fbe9c6",
+  "#5a2d1a",
+  "#f6b22c",
+  "#8c1f2b",
+  "#1f5a46",
+  "#fff4dc",
+  "#e0392c",
+  "#1b3a63",
+  "#f29a8b",
+  "#ffd76a",
+  "#2a1a14",
+  "#1f9489",
+  "#f7c9d3",
+  "#d8392a",
+  "#3f9e4d"
+ ],
+ "bahan": {
+  "polos": {
+   "ubin": "polos",
+   "sisi": 0.5,
+   "kasar": 0.5,
+   "timbul": 0.3
+  },
+  "licin": {
+   "ubin": "polos",
+   "sisi": 0.5,
+   "kasar": 0.2,
+   "timbul": 0.15
+  },
+  "cat": {
+   "ubin": "cat",
+   "sisi": 0.9,
+   "kasar": 0.42,
+   "timbul": 2.2,
+   "ragam": 0.3,
+   "aus": 0.4
+  },
+  "kayu": {
+   "ubin": "kayu",
+   "sisi": 0.8,
+   "kasar": 0.55,
+   "timbul": 2.0,
+   "ragam": 0.2
+  },
+  "plester": {
+   "ubin": "plester",
+   "sisi": 1.8,
+   "kasar": 0.74,
+   "timbul": 2.4,
+   "ragam": 0.2,
+   "aus": 0.1
+  },
+  "batu": {
+   "ubin": "batu",
+   "sisi": 1.3,
+   "kasar": 0.84,
+   "timbul": 2.4,
+   "ragam": 0.1,
+   "aus": 0.12
+  },
+  "emas": {
+   "ubin": "emas",
+   "sisi": 0.7,
+   "kasar": 0.3,
+   "timbul": 1.0,
+   "ragam": 0.35,
+   "logam": 0.3
+  },
+  "logam": {
+   "ubin": "polos",
+   "sisi": 0.5,
+   "kasar": 0.24,
+   "timbul": 0.2,
+   "ragam": 0.3,
+   "logam": 0.92
+  },
+  "kain": {
+   "ubin": "kain",
+   "sisi": 0.12,
+   "kasar": 0.86,
+   "timbul": 1.2,
+   "tembus": 0.12
+  },
+  "terpal": {
+   "ubin": "terpal",
+   "sisi": 0.4,
+   "kasar": 0.8,
+   "timbul": 1.6,
+   "tembus": 0.3,
+   "malam": 1.0
+  },
+  "daun": {
+   "ubin": "daun",
+   "sisi": 0.6,
+   "kasar": 0.48,
+   "timbul": 1.0,
+   "ragam": 0.2,
+   "tembus": 0.55
+  },
+  "kulit": {
+   "ubin": "kulit",
+   "sisi": 0.12,
+   "kasar": 0.5,
+   "timbul": 0.6,
+   "ragam": 0.1,
+   "tembus": 1.0
+  },
+  "rambut": {
+   "ubin": "rambut",
+   "sisi": 1.0,
+   "kasar": 0.44,
+   "timbul": 0.8,
+   "ragam": 0.3
+  },
+  "rajut": {
+   "ubin": "rajut",
+   "sisi": 0.12,
+   "kasar": 0.88,
+   "timbul": 1.0,
+   "tembus": 0.1
+  },
+  "anyam": {
+   "ubin": "anyam",
+   "sisi": 0.5,
+   "kasar": 0.62,
+   "timbul": 1.2,
+   "ragam": 0.2
+  },
+  "mata": {
+   "ubin": "mata",
+   "sisi": 1.0,
+   "kasar": 0.07,
+   "timbul": 0.0
+  },
+  "kawung": {
+   "ubin": "kawung",
+   "sisi": 0.3,
+   "kasar": 0.84,
+   "timbul": 1.0,
+   "tembus": 0.12,
+   "pola": 1
+  },
+  "parang": {
+   "ubin": "parang",
+   "sisi": 0.3,
+   "kasar": 0.84,
+   "timbul": 1.0,
+   "tembus": 0.12,
+   "pola": 1
+  },
+  "kotak": {
+   "ubin": "kotak",
+   "sisi": 0.3,
+   "kasar": 0.84,
+   "timbul": 1.0,
+   "tembus": 0.12,
+   "pola": 1
+  },
+  "bunga": {
+   "ubin": "bunga",
+   "sisi": 0.3,
+   "kasar": 0.84,
+   "timbul": 1.0,
+   "tembus": 0.12,
+   "pola": 1
+  },
+  "garis": {
+   "ubin": "garis",
+   "sisi": 0.3,
+   "kasar": 0.84,
+   "timbul": 1.0,
+   "tembus": 0.12,
+   "pola": 1
+  },
+  "umbul": {
+   "ubin": "umbul",
+   "sisi": 1.0,
+   "kasar": 0.8,
+   "timbul": 1.6,
+   "tembus": 0.35,
+   "malam": 0.7,
+   "pola": 1
+  },
+  "kertas": {
+   "ubin": "polos",
+   "sisi": 0.3,
+   "kasar": 0.82,
+   "timbul": 0.3,
+   "malam": 0.5
+  },
+  "karet": {
+   "ubin": "polos",
+   "sisi": 0.3,
+   "kasar": 0.72,
+   "timbul": 0.5
+  },
+  "nyala": {
+   "ubin": "polos",
+   "sisi": 1.0,
+   "kasar": 0.4,
+   "timbul": 0.0,
+   "nyala": 1
+  },
+  "kelopak": {
+   "ubin": "polos",
+   "sisi": 0.3,
+   "kasar": 0.55,
+   "timbul": 0.25,
+   "tembus": 0.55
+  },
+  "genteng": {
+   "ubin": "batu",
+   "sisi": 1.1,
+   "kasar": 0.72,
+   "timbul": 1.6,
+   "ragam": 0.15
+  },
+  "layar": {
+   "ubin": "polos",
+   "sisi": 0.5,
+   "kasar": 0.16,
+   "timbul": 0.0,
+   "nyala": 1
+  },
+  "jendela": {
+   "ubin": "polos",
+   "sisi": 0.6,
+   "kasar": 0.1,
+   "timbul": 0.1,
+   "ragam": 0.1,
+   "malam": 2.6
+  },
+  "huruf": {
+   "ubin": "cat",
+   "sisi": 0.9,
+   "kasar": 0.4,
+   "timbul": 1.2,
+   "ragam": 0.2,
+   "malam": 1.1
+  },
+  "cermin": {
+   "ubin": "polos",
+   "sisi": 0.5,
+   "kasar": 0.07,
+   "timbul": 0.0,
+   "logam": 0.96
+  },
+  "cat_halus": {
+   "ubin": "cat",
+   "sisi": 0.9,
+   "kasar": 0.34,
+   "timbul": 0.5,
+   "ragam": 0.12,
+   "tembus": 0.15
+  },
+  "butir": {
+   "ubin": "anyam",
+   "sisi": 0.085,
+   "kasar": 0.36,
+   "timbul": 1.5,
+   "tembus": 0.25
+  },
+  "balon": {
+   "ubin": "polos",
+   "sisi": 0.5,
+   "kasar": 0.14,
+   "timbul": 0.05,
+   "tembus": 0.9,
+   "malam": 0.25
+  },
+  "teduh": {
+   "ubin": "polos",
+   "sisi": 1.0,
+   "kasar": 1.0,
+   "timbul": 0.02
+  }
+ }
+}

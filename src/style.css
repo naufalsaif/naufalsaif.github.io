@@ -1,0 +1,754 @@
+/* Pasar malam: papan enamel gantung, tombol pernis, dan panel dari kertas karcis. */
+:root {
+  --night: #10262e;
+  --bulb: #ffd37a;
+  --cream: #fff4dc;
+  --red: #b3201a;
+  --red-dark: #6d1310;
+  --gold: #f2b93c;
+
+  --ink: #3b1a12;
+
+  --display: 'Caprasimo', 'Cooper Black', Georgia, serif;
+  --body: 'Atkinson Hyperlegible', Verdana, sans-serif;
+
+  --bar: 4.6rem;
+  --edge: clamp(1rem, 4vw, 4.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 118.75%; /* 19px: nyaman untuk semua usia, tetap ikut setelan browser */
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--cream);
+  background: #7fc4ea;
+  font-family: var(--body);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+ul {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 4px solid var(--bulb);
+  outline-offset: 4px;
+}
+
+.skip {
+  position: fixed;
+  z-index: 30;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.6rem 1rem;
+  color: var(--night);
+  background: var(--bulb);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* Foto pembuka; hilang setelah pasar malam 3D menutupinya */
+.cover,
+.cover img,
+.cover canvas,
+#fair {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Di layar lebar, ukuran foto mengikuti sudut pandang kamera (src/world/rig.js) supaya gerbangnya tidak melompat saat 3D muncul */
+@media not ((max-width: 760px) or (max-aspect-ratio: 9/10)) {
+  .cover img,
+  .cover canvas {
+    inset: 50% auto auto 50%;
+    width: max(100vw, 176.8vh, min(222.2vh, 132.7vw));
+    height: auto;
+    translate: -50% -50%;
+  }
+}
+
+.has-3d .cover {
+  visibility: hidden;
+  transition: visibility 0s 1000ms;
+}
+
+#fair {
+  opacity: 0;
+  transition: opacity 900ms ease;
+  touch-action: pan-y;
+}
+
+.has-3d #fair {
+  opacity: 1;
+}
+
+html:not(.has-3d) .needs-3d {
+  display: none;
+}
+
+/* ---------- Papan dan tombol ----------
+   Gambarnya dirender di Blender (alat/blender/antarmuka.py). Kedua ujungnya tetap, bagian tengahnya memanjang mengikuti tulisan.
+   --h: tinggi, --cut: lebar ujung dan --tall: tinggi gambar dalam piksel, --core: lajur di bawah kedua sambungan */
+.sign,
+.push,
+.bar nav a[aria-current] {
+  --end: calc(var(--h) * var(--cut) / var(--tall));
+  height: var(--h);
+  background: var(--core) center / calc(100% - var(--end) * 2 + 0.6rem) 100% no-repeat;
+  border: 0 solid;
+  border-image: var(--art) 0 var(--cut) fill / 0 var(--end);
+}
+
+/* Papan enamel yang digantung dengan dua tali */
+.sign {
+  --h: 3.3rem;
+  --cut: 96;
+  --tall: 189;
+  --art: url(./assets/papan/papan.webp);
+  --core: url(./assets/papan/papan-isi.webp);
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 1.3rem 0.32rem;
+  border-radius: 1.1rem;
+  box-shadow: 0 0.55rem 0.9rem -0.2rem rgb(8 16 24 / 0.32);
+}
+
+.sign::before,
+.sign::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 0.42rem);
+  left: 1.5rem;
+  width: 0.74rem;
+  height: 3.16rem;
+  background: url(./assets/papan/tali.webp) 0 0 / 100% 100%;
+  pointer-events: none;
+}
+
+.sign::after {
+  right: 1.5rem;
+  left: auto;
+}
+
+.bar {
+  position: fixed;
+  z-index: 10;
+  inset: 0.95rem var(--edge) auto;
+  display: flex;
+  justify-content: center;
+  color: var(--red-dark);
+  pointer-events: none; /* di kiri dan kanan papan, dunia 3D tetap bisa diklik */
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+.bar a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bar__menu {
+  gap: 0.6rem;
+  padding-inline: 0.7rem;
+}
+
+.bar nav {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.bar nav a,
+.bar__sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2.15rem;
+  padding: 0 0.95rem;
+  font: inherit;
+  white-space: nowrap;
+  border-radius: 99rem;
+}
+
+.bar nav a:not([aria-current]):hover,
+.bar__sound:hover {
+  background: rgb(179 32 26 / 0.1);
+}
+
+/* Bagian yang sedang dibuka */
+.bar nav a[aria-current] {
+  --h: 2.15rem;
+  --cut: 72;
+  --tall: 122;
+  --art: url(./assets/papan/keping.webp);
+  --core: url(./assets/papan/keping-isi.webp);
+  padding-bottom: 0.12rem;
+  color: var(--cream);
+  text-shadow: 0 1px 1px var(--red-dark);
+}
+
+.bar__sound {
+  position: relative;
+  padding-inline: 0.8rem;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.bar__sound::before {
+  content: '';
+  position: absolute;
+  left: -0.35rem;
+  width: 2px;
+  height: 1.5rem;
+  background: #e0b56a;
+}
+
+.bar__sound svg {
+  width: 1.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar__sound[aria-pressed='true'] .off,
+.bar__sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+/* ---------- Perhentian ---------- */
+main {
+  position: relative;
+  pointer-events: none; /* klik di luar karcis diteruskan ke dunia 3D */
+}
+
+.ticket,
+.push {
+  pointer-events: auto;
+}
+
+.stop {
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-bottom: 55vh; /* jarak untuk berjalan ke perhentian berikutnya */
+  padding: calc(var(--bar) + 2.2rem) var(--edge) 2rem;
+}
+
+.stop:last-child {
+  margin-bottom: 0;
+}
+
+.stop--right {
+  justify-content: flex-end;
+}
+
+.stop--gate {
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.1rem;
+  padding-bottom: max(5vh, 2rem);
+  text-align: center;
+}
+
+/* Judul yang sudah terbaca di gerbang dan menu; teks ini untuk pembaca layar dan mesin pencari */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stop--list {
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: 0;
+}
+
+.project {
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: var(--bar);
+}
+
+.project--ride {
+  min-height: 60vh;
+}
+
+/* ---------- Karcis: badan krem | garis sobek | potongan berwarna ----------
+   Bentuknya berupa gambar (assets/karcis): sudut dan takiknya tetap, bagian tengahnya memanjang mengikuti isi */
+.ticket {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.6rem;
+  width: min(31rem, 46vw);
+  color: var(--ink);
+}
+
+.ticket::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 10px 10px 6px;
+  border-radius: 14px;
+  box-shadow: 0 0.7rem 1.3rem rgb(20 10 30 / 0.42);
+}
+
+.ticket__body,
+.ticket__stub {
+  position: relative;
+  display: grid;
+  border: 0 solid;
+}
+
+.ticket__body {
+  container-type: inline-size;
+  align-content: start;
+  gap: 0.8rem;
+  margin-right: -1px; /* tidak ada celah di garis sobek */
+  padding: 2.1rem 2.2rem 2.5rem;
+  border-image: url(./assets/karcis/badan.svg) 40 fill / 40px;
+}
+
+.ticket__stub {
+  place-items: center;
+  padding: 1.7rem 0 2rem;
+  color: var(--cream);
+  font: 400 1.6rem/1 var(--display);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  border-image: var(--stub) 40 24 40 27 fill / 40px 24px 40px 27px;
+}
+
+/* Lubang-lubang di garis sobek, dari takik atas sampai takik bawah */
+.ticket__stub::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 22px;
+  left: -4px;
+  width: 7px;
+  background: url(./assets/karcis/lubang.svg) 0 0 / 7px 12px round;
+}
+
+.ticket--red {
+  --title: #8f1714;
+  --stub: url(./assets/karcis/potongan-merah.svg);
+}
+.ticket--gold {
+  --title: #8a5206;
+  --stub: url(./assets/karcis/potongan-emas.svg);
+}
+.ticket--green {
+  --title: #0b5144;
+  --stub: url(./assets/karcis/potongan-hijau.svg);
+}
+.ticket--blue {
+  --title: #164680;
+  --stub: url(./assets/karcis/potongan-biru.svg);
+}
+
+.ticket--gold .ticket__stub {
+  color: #5c3205;
+}
+
+.ticket h2,
+.ticket h3 {
+  color: var(--title);
+  font: 400 clamp(2rem, 3.6vw, 2.6rem) / 1.08 var(--display);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.ticket h3 {
+  font-size: clamp(1.8rem, 3vw, 2.2rem);
+}
+
+.ticket :focus-visible {
+  outline-color: var(--title);
+}
+
+.project__tech {
+  color: var(--title);
+  font-weight: 700;
+}
+
+.tip,
+.contacts li + li {
+  border-top: 2px solid #efd5a5;
+}
+
+.tip {
+  margin-top: 0.3rem;
+  padding-top: 0.9rem;
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  align-items: baseline;
+}
+
+.skills dt:not(:first-child) {
+  margin-top: 0.55rem;
+}
+
+.skills dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.contacts {
+  padding: 0;
+  list-style: none;
+}
+
+.contacts a {
+  display: grid;
+  grid-template-columns: 6.4rem 1fr;
+  align-items: baseline;
+  padding: 0.6rem 0;
+  line-height: 1.35;
+  color: inherit;
+  text-decoration: none;
+}
+
+.contacts strong {
+  font-size: 1.12rem;
+  overflow-wrap: anywhere;
+}
+
+.contacts a:hover strong {
+  color: var(--title);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Karcis sempit: keterangan ditaruh di atas isinya supaya alamat panjang tidak terpotong */
+@container (max-width: 21.5rem) {
+  .contacts a {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Tombol ---------- */
+.push {
+  --h: 3.7rem;
+  --cut: 114;
+  --tall: 211;
+  --art: url(./assets/papan/tombol-merah.webp);
+  --core: url(./assets/papan/tombol-merah-isi.webp);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2.3rem 0.34rem;
+  color: var(--cream);
+  font: 400 1.45rem/1 var(--display);
+  text-decoration: none;
+  text-shadow: 0 2px 1px #8c1610;
+  white-space: nowrap;
+  border-radius: 99rem;
+  box-shadow: 0 0.8rem 1.1rem -0.2rem rgb(8 16 24 / 0.42);
+  cursor: pointer;
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.push:hover {
+  filter: brightness(1.07);
+  transform: translateY(-2px);
+}
+
+.push:active {
+  filter: brightness(0.95);
+  transform: translateY(3px);
+}
+
+.push--cream {
+  --art: url(./assets/papan/tombol-krem.webp);
+  --core: url(./assets/papan/tombol-krem-isi.webp);
+  color: var(--red);
+  text-shadow: none;
+}
+
+.push--small {
+  --h: 2.95rem;
+  --art: url(./assets/papan/tombol-hijau.webp);
+  --core: url(./assets/papan/tombol-hijau-isi.webp);
+  justify-self: start;
+  padding: 0 1.7rem 0.26rem;
+  font-size: 1.1rem;
+  text-shadow: 0 1px 1px #0d4a3a;
+  box-shadow: 0 0.45rem 0.6rem -0.15rem rgb(8 40 24 / 0.4);
+}
+
+/* Bianglala kecil yang berdiri di tombolnya */
+.push--ride {
+  margin-top: 4rem;
+  padding-left: 6.8rem;
+}
+
+.wheel {
+  --unit: 6.5rem;
+  position: absolute;
+  bottom: -0.32rem;
+  left: 0.4rem;
+  width: calc(var(--unit) * 0.92);
+  height: calc(var(--unit) * 1.24);
+  background: url(./assets/papan/kaki.webp) 0 0 / 100% 100%;
+}
+
+.wheel b {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  background: url(./assets/papan/roda.webp) 0 0 / 100% 100%;
+  animation: spin 28s linear infinite;
+}
+
+.wheel i {
+  --turn: calc(var(--i) * 45deg);
+  position: absolute;
+  top: calc(50% + 43.5% * sin(var(--turn)));
+  left: calc(50% + 43.5% * cos(var(--turn)));
+  width: 32.6%;
+  aspect-ratio: 1;
+  margin: -2.6% 0 0 -16.3%;
+  background: url(./assets/papan/gondola.webp) 0 0 / 400% 100%;
+  transform-origin: 50% 8%;
+  animation: spin 28s linear infinite reverse;
+}
+
+.wheel i:nth-child(4n + 2) {
+  background-position-x: 33.33%;
+}
+.wheel i:nth-child(4n + 3) {
+  background-position-x: 66.67%;
+}
+.wheel i:nth-child(4n) {
+  background-position-x: 100%;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.leave {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: max(1.7rem, env(safe-area-inset-bottom));
+  left: 0;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.leave[hidden] {
+  display: none;
+}
+
+/* Saat naik bianglala, semua panel minggir supaya pemandangan utuh. */
+main,
+.bar {
+  transition: opacity 400ms ease;
+}
+
+.is-riding {
+  overflow: hidden;
+}
+
+.is-riding main,
+.is-riding .bar {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 400ms ease, visibility 0s 400ms;
+}
+
+/* ---------- HP & tablet tegak: menu pindah ke bawah, dekat jempol ----------
+   Batasnya harus sama dengan `tall` di src/world/rig.js */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  :root {
+    --bar: 0rem;
+    --tabs: calc(3.9rem + env(safe-area-inset-bottom));
+  }
+
+  html {
+    font-size: 106.25%;
+  }
+
+  .bar {
+    inset: auto 0.6rem calc(0.6rem + env(safe-area-inset-bottom));
+  }
+
+  .bar .sign::before,
+  .bar .sign::after,
+  .bar__sound span,
+  .bar__sound::before {
+    display: none;
+  }
+
+  .bar__menu {
+    flex: 1;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding-inline: 0.45rem;
+  }
+
+  .bar nav {
+    flex: 1;
+    gap: 0;
+  }
+
+  .bar nav a {
+    flex: 1;
+    padding-inline: 0.2rem;
+  }
+
+  .bar__sound,
+  .bar__sound:hover {
+    position: fixed;
+    top: max(0.75rem, env(safe-area-inset-top));
+    right: 0.75rem;
+    width: 3.1rem;
+    height: 3.23rem;
+    padding: 0 0 0.25rem;
+    background: url(./assets/papan/bulat.webp) 0 0 / 100% 100%;
+  }
+
+  /* Wahana terlihat di separuh atas, karcis di separuh bawah. */
+  .stop,
+  .project {
+    align-items: flex-end;
+    padding-bottom: calc(var(--tabs) + 1rem);
+  }
+
+  .stop {
+    justify-content: center;
+    padding-top: 0;
+  }
+
+  .stop--gate {
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .stop--list {
+    align-items: stretch;
+    padding-block: 0;
+  }
+
+  .stop > .ticket {
+    margin-top: 46svh;
+  }
+
+  .project {
+    justify-items: center;
+    padding-top: 46svh;
+  }
+
+  .project--ride {
+    min-height: 40vh;
+    padding-top: 0;
+  }
+
+  .ticket {
+    grid-template-columns: minmax(0, 1fr) 3.2rem;
+    width: min(34rem, 100%);
+  }
+
+  .ticket__body {
+    padding: 1.5rem 1.4rem 1.9rem 1.5rem;
+  }
+
+  .ticket__stub {
+    font-size: 1.4rem;
+  }
+
+  .leave {
+    padding-inline: 1.7rem;
+    font-size: 1.25rem;
+  }
+
+  .push--ride {
+    padding: 0 1.6rem 0.34rem 6.1rem;
+    font-size: 1.3rem;
+  }
+
+  .wheel {
+    --unit: 6rem;
+  }
+}
+
+/* Tablet tegak: karcis terpanjang pun muat di atas menu */
+@media (min-width: 600px) and (max-aspect-ratio: 9/10) {
+  .stop > .ticket {
+    margin-top: 36svh;
+  }
+}
+
+/* HP yang dimiringkan */
+@media (max-height: 520px) and (min-aspect-ratio: 9/10) {
+  :root {
+    --bar: 3.4rem;
+  }
+
+  html {
+    font-size: 93.75%;
+  }
+
+  .ticket {
+    width: min(29rem, 52vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
