@@ -22,12 +22,18 @@ const sections = STOPS.map(({ id }) => document.getElementById(id));
 const links = [...document.querySelectorAll('.bar nav a')];
 const projectCount = Math.min(10, content.proyek.length);
 let marks = [];
+let spots = []; // setiap bagian halaman, dan setiap proyek
+let place = { index: 0, part: 0 }; // bagian yang sedang dilihat, dan seberapa jauh di dalamnya
 
 function measure() {
   const view = window.innerHeight;
   marks = sections.map((section) => {
     const start = section.offsetTop;
     return { start, end: Math.max(start, start + section.offsetHeight - view) };
+  });
+  spots = [...main.querySelectorAll('.stop:not(.stop--list), .project')].map((part) => {
+    const { top, height } = part.getBoundingClientRect();
+    return { start: top + window.scrollY, height };
   });
 }
 
@@ -77,8 +83,49 @@ function paintEdge(stop, riding) {
 
 measure();
 new ResizeObserver(measure).observe(main);
-addEventListener('scroll', () => markNav(readScroll().stop), { passive: true });
+addEventListener(
+  'scroll',
+  () => {
+    const index = Math.max(0, spots.findLastIndex(({ start }) => start <= window.scrollY + 1));
+    place = { index, part: (window.scrollY - spots[index].start) / spots[index].height };
+    markNav(readScroll().stop);
+  },
+  { passive: true },
+);
 markNav(readScroll().stop);
+
+/* ---------- Layar penuh di HP ---------- */
+
+// Tinggi layar berubah saat layar penuh dibuka, ditutup, atau HP dimiringkan. Pengunjung tetap di bagian yang sama
+let goal = null; // bagian yang sedang dituju selagi layarnya masih berubah ukuran
+
+addEventListener('resize', () => {
+  const before = spots[place.index];
+  measure();
+  if (goal) return goal.scrollIntoView();
+  const { start, height } = spots[place.index];
+  if (Math.abs(start - before.start) + Math.abs(height - before.height) > 1) window.scrollTo({ top: start + place.part * height, behavior: 'instant' });
+});
+addEventListener('pointerdown', () => (goal = null), { capture: true });
+
+const phone = matchMedia('(hover: none) and (pointer: coarse)');
+
+// Browser hanya mengizinkan layar penuh dari ketukan. iPhone tidak mendukungnya, jadi di sana cukup menggulir
+async function enter() {
+  goal = sections[1];
+  if (phone.matches && document.fullscreenEnabled && !document.fullscreenElement) {
+    const opened = root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    await Promise.race([opened, new Promise((done) => setTimeout(done, 1000))]);
+  }
+  goal?.scrollIntoView();
+  setTimeout(() => (goal = null), 1500);
+}
+
+document.querySelector('.stop--gate .push').addEventListener('click', (event) => {
+  if (!phone.matches) return;
+  event.preventDefault();
+  enter();
+});
 
 /* ---------- Suara ---------- */
 
@@ -150,6 +197,7 @@ async function startWorld() {
 
 function pointerControls(world) {
   let drag = null;
+  let tapped = false;
   const ndc = (event) => [(event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / canvas.clientHeight) * 2];
 
   addEventListener('pointermove', (event) => {
@@ -173,15 +221,18 @@ function pointerControls(world) {
     drag = { x: event.clientX, y: event.clientY, moved: 0 };
     canvas.setPointerCapture(event.pointerId);
   });
-  canvas.addEventListener('pointerup', (event) => {
-    const click = drag && drag.moved < 8;
+  canvas.addEventListener('pointerup', () => {
+    tapped = drag?.moved < 8;
     drag = null;
-    if (!click || world.state.riding) return;
+  });
+  // Baru di peristiwa click browser mengizinkan layar penuh
+  canvas.addEventListener('click', (event) => {
+    if (!tapped || world.state.riding) return;
     const at = ndc(event);
     const hit = world.pick(...at);
     if (hit < 0) world.fireworkAt(...at);
     else if (hit !== current) sections[hit].scrollIntoView();
-    else if (hit === 0) sections[1].scrollIntoView(); // mengetuk gerbang berarti masuk
+    else if (hit === 0) enter(); // mengetuk gerbang berarti masuk
   });
   canvas.addEventListener('pointercancel', () => (drag = null));
 }
