@@ -66,9 +66,12 @@ export function createAudio() {
     for (const { gain } of faders) gain.setTargetAtTime(Math.sqrt(volume), context.currentTime, seconds);
   }
 
-  // Safari hanya membuka suara tepat saat layar disentuh, jadi ini bisa dipanggil lebih dulu. Belum ada yang terdengar
+  // Safari hanya membuka suara tepat saat layar disentuh, jadi ini bisa dipanggil lebih dulu. Belum ada yang terdengar.
+  // Janjinya baru terpenuhi setelah browser mengizinkan bunyi
   function unlock() {
     if (!context) {
+      // Tanpa ini iPhone menganggapnya suara latar, yang ikut bisu dalam mode senyap
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
       context = new AudioContext();
       faders = [new GainNode(context, { gain: 0 }), new GainNode(context, { gain: 0 })];
       master = faders[0];

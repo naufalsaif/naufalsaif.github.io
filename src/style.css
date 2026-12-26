@@ -636,6 +636,8 @@ main {
   visibility: hidden;
   pointer-events: none;
   touch-action: none;
+  cursor: pointer; /* tanpa ini ketukan di iPhone tidak dihitung sebagai klik */
+  -webkit-tap-highlight-color: transparent;
   transition:
     opacity 700ms ease,
     visibility 0s 700ms;

@@ -145,25 +145,27 @@ soundButton.addEventListener('click', () => setSound(!audio.on));
 // atau menekan tombol, jadi layar loading mengajaknya mengetuk. Tanpa itu, musiknya mulai pada sentuhan pertama setelahnya
 const caption = loading.querySelector('p');
 const preparing = caption.textContent;
-let touched = false;
+let target = null; // yang terakhir disentuh
 
-const FIRST_TOUCH = ['touchend', 'mousedown', 'click', 'keydown'];
-function firstTouch(event) {
-  if (navigator.userActivation?.hasBeenActive === false || event.ctrlKey || event.altKey || event.metaKey) return; // menggeser layar tidak dihitung
-  touched = true;
-  audio.unlock().then(() => FIRST_TOUCH.forEach((type) => removeEventListener(type, firstTouch)));
-  caption.textContent = preparing;
-  if (root.classList.contains('is-loading') || played || soundButton.contains(event.target)) return; // tombol musiknya menyalakan sendiri
-  setSound(true);
-}
-for (const type of FIRST_TOUCH) addEventListener(type, firstTouch);
+// Browser sendiri yang menilai sentuhannya: menggeser layar tidak dihitung, jadi dicoba lagi pada sentuhan berikutnya.
+// Selanjutnya setiap sentuhan juga melanjutkan suara yang terhenti, misalnya oleh telepon masuk di iPhone
+const unlocked = new Promise((done) => {
+  const unlock = () => audio.unlock().then(done);
+  for (const type of ['touchend', 'mousedown', 'click', 'keydown']) {
+    addEventListener(type, (event) => {
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      target = event.target;
+      unlock();
+    });
+  }
 
-// Dicoba dengan suara kosong sejak halaman dibuka, karena menyiapkan suara bisa butuh setengah detik
-const SILENCE = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA';
-const soundAllowed = new Audio(SILENCE).play().then(() => true, () => false);
-soundAllowed.then((allowed) => {
-  if (!allowed && !touched) caption.textContent = phone.matches ? 'Ketuk layar untuk musik' : 'Klik di mana saja untuk musik';
+  // Dicoba dengan suara kosong sejak halaman dibuka, karena menyiapkan suara bisa butuh setengah detik
+  const SILENCE = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA';
+  new Audio(SILENCE).play().then(unlock, () => {
+    if (!target) caption.textContent = phone.matches ? 'Ketuk layar untuk musik' : 'Klik di mana saja untuk musik';
+  });
 });
+unlocked.then(() => (caption.textContent = preparing));
 
 // Layar loading terbuka saat 3D siap, atau setelah 15 detik di internet lambat (lihat index.html)
 const opened = new Promise((done) => {
@@ -174,9 +176,8 @@ const opened = new Promise((done) => {
     done();
   }).observe(root, { attributeFilter: ['class'] });
 });
-opened.then(async () => {
-  const allowed = touched || navigator.userActivation?.hasBeenActive || (await soundAllowed);
-  if (allowed && !played) setSound(true);
+Promise.all([opened, unlocked]).then(() => {
+  if (!played && !soundButton.contains(target)) setSound(true); // tombol musiknya menyalakan sendiri
 });
 
 /* ---------- Layar loading ---------- */
