@@ -571,24 +571,20 @@ main {
 
 .wheel {
   --unit: 6.5rem;
-  --legs: url(./assets/papan/kaki.webp);
-  --rim: url(./assets/papan/roda.webp);
-  --cabins: url(./assets/papan/gondola.webp);
-  --turn-time: 28s;
   position: absolute;
   bottom: -0.32rem;
   left: 0.4rem;
   width: calc(var(--unit) * 0.92);
   height: calc(var(--unit) * 1.24);
-  background: var(--legs) 0 0 / 100% 100%;
+  background: url(./assets/papan/kaki.webp) 0 0 / 100% 100%;
 }
 
 .wheel b {
   position: absolute;
   inset: 0 0 auto;
   aspect-ratio: 1;
-  background: var(--rim) 0 0 / 100% 100%;
-  animation: spin var(--turn-time) linear infinite;
+  background: url(./assets/papan/roda.webp) 0 0 / 100% 100%;
+  animation: spin 28s linear infinite;
 }
 
 .wheel i {
@@ -599,9 +595,9 @@ main {
   width: 32.6%;
   aspect-ratio: 1;
   margin: -2.6% 0 0 -16.3%;
-  background: var(--cabins) 0 0 / 400% 100%;
+  background: url(./assets/papan/gondola.webp) 0 0 / 400% 100%;
   transform-origin: 50% 8%;
-  animation: spin var(--turn-time) linear infinite reverse;
+  animation: spin 28s linear infinite reverse;
 }
 
 .wheel i:nth-child(4n + 2) {
@@ -621,24 +617,35 @@ main {
 }
 
 /* ---------- Layar loading ----------
-   Bianglala berdiri di jalan bata. Kelas is-loading dipasang di index.html dan dilepas oleh main.js */
+   Diorama pasar malam di atas awan. Kelas is-loading dipasang di index.html dan dilepas oleh main.js.
+   Letak roda dan lampunya dalam persen, dihitung oleh alat/blender/pemuatan.py (letak.json) */
 .loading {
+  --wide: min(94vw, 74svh, 46rem);
   position: fixed;
   z-index: 25;
   inset: 0;
   height: 100lvh;
+  padding-bottom: calc(100lvh - 100svh);
   display: grid;
-  grid-template-rows: 68svh 1fr;
+  place-content: center;
   justify-items: center;
-  align-items: end;
+  overflow: hidden;
+  color: var(--ink);
   background: #69b3ea;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   touch-action: none;
   transition:
-    opacity 600ms ease,
-    visibility 0s 600ms;
+    opacity 700ms ease,
+    visibility 0s 700ms;
+}
+
+/* Bilah gulirnya disembunyikan, tetapi tempatnya tetap ada supaya halaman tidak bergeser saat terbuka */
+.is-loading {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background: #69b3ea;
 }
 
 .is-loading .loading {
@@ -653,62 +660,177 @@ main {
   transition: none;
 }
 
-.loading .wheel {
-  --unit: min(17rem, 66vw, 46svh);
-  --legs: url(./assets/papan/kaki-besar.webp);
-  --rim: url(./assets/papan/roda-besar.webp);
-  --cabins: url(./assets/papan/gondola-besar.webp);
-  --turn-time: 10s;
-  position: relative;
-  bottom: -0.6rem;
-  left: 0;
-}
-
-.loading__ground {
-  align-self: stretch;
-  justify-self: stretch;
-  padding-top: 1.7rem;
-  color: var(--ink);
-  text-align: center;
-  background: rgb(210 142 111);
-  border-top: 0.55rem solid #f3e2c0;
-  box-shadow: 0 0.25rem rgb(210 142 111); /* menutup celah pembulatan di tepi bawah layar */
-}
-
 .loading p {
-  font: 400 1.35rem / 1.2 var(--display);
+  margin-top: 1.5rem;
+  font: 400 clamp(1.2rem, 2.6svh, 1.6rem) / 1.2 var(--display);
 }
 
-.loading ul {
-  display: flex;
-  justify-content: center;
-  gap: 0.7rem;
-  margin-top: 1rem;
+.cloud {
+  position: absolute;
+  top: calc(50svh + var(--wide) * var(--y));
+  left: calc(50% + var(--wide) * var(--x));
+  width: calc(var(--wide) * var(--size));
+  aspect-ratio: 2.6;
+  background: url(./assets/pemuatan/awan-1.webp) center / contain no-repeat;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+
+.cloud:nth-child(1) {
+  --x: -0.74;
+  --y: 0.2;
+  --size: 0.46;
+}
+
+.cloud:nth-child(2) {
+  --x: 0.3;
+  --y: 0.24;
+  --size: 0.48;
+  background-image: url(./assets/pemuatan/awan-3.webp);
+  animation-delay: -9s;
+}
+
+.cloud:nth-child(3) {
+  --x: -0.78;
+  --y: -0.42;
+  --size: 0.3;
+  background-image: url(./assets/pemuatan/awan-2.webp);
+  animation-delay: -4s;
+}
+
+.cloud:nth-child(4) {
+  --x: 0.5;
+  --y: -0.32;
+  --size: 0.34;
+  animation-delay: -12s;
+}
+
+/* Layar tegak: awannya di atas dan di bawah diorama, karena tidak muat di sampingnya */
+@media (max-aspect-ratio: 4/5) {
+  .cloud:nth-child(1) {
+    --x: -0.56;
+    --y: 0.66;
+  }
+
+  .cloud:nth-child(2) {
+    --x: 0.04;
+    --y: 0.82;
+  }
+
+  .cloud:nth-child(3) {
+    --x: -0.42;
+    --y: -0.84;
+    --size: 0.34;
+  }
+
+  .cloud:nth-child(4) {
+    --x: 0.12;
+    --y: -0.76;
+    --size: 0.42;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(1.6rem);
+  }
+}
+
+/* Saat selesai, dioramanya mendekat seolah pengunjung masuk ke dalamnya */
+.diorama {
+  position: relative;
+  width: var(--wide);
+  aspect-ratio: 26 / 27.2;
+  background: url(./assets/pemuatan/belakang.webp) 0 0 / 100% 100%;
+  transform: scale(1.35);
+  transform-origin: 50% 70%;
+  transition: transform 700ms ease-in;
+}
+
+.is-loading .diorama {
+  transform: none;
+  transition: none;
+}
+
+.diorama__front,
+.diorama ul {
+  position: absolute;
+  inset: 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.loading li {
-  width: 0.85rem;
+.diorama__front {
+  background: url(./assets/pemuatan/depan.webp) 0 0 / 100% 100%;
+}
+
+.diorama__wheel {
+  position: absolute;
+  left: 13.077%;
+  width: 73.846%;
   aspect-ratio: 1;
-  background: #a8644b;
+  top: calc(34.216% - 0.5 * 0.73846 * var(--wide));
+  transform: scaleY(0.966);
+}
+
+.diorama__wheel > * {
+  position: absolute;
+  inset: 0;
+  animation: spin 22s linear infinite;
+}
+
+/* Dua gelang roda, di belakang dan di depan gondola */
+.diorama__wheel b {
+  top: -1.9%;
+  bottom: 1.9%;
+  background: url(./assets/pemuatan/roda.webp) 0 0 / 100% 100%;
+}
+
+.diorama__wheel b:last-child {
+  top: 1.9%;
+  bottom: -1.9%;
+}
+
+.diorama__wheel i {
+  --turn: calc(var(--i) * 36deg);
+  position: absolute;
+  top: calc(50% + 46.875% * sin(var(--turn)));
+  left: calc(50% + 46.875% * cos(var(--turn)));
+  width: 19.79%;
+  aspect-ratio: 3.8 / 4;
+  margin: -3.625% 0 0 -9.895%;
+  background: url(./assets/pemuatan/gondola.webp) 0 0 / 500% 100%;
+  transform-origin: 50% 17.4%;
+  animation: spin 22s linear infinite reverse;
+}
+
+.diorama__wheel i:nth-child(5n + 2) {
+  background-position-x: 25%;
+}
+.diorama__wheel i:nth-child(5n + 3) {
+  background-position-x: 50%;
+}
+.diorama__wheel i:nth-child(5n + 4) {
+  background-position-x: 75%;
+}
+.diorama__wheel i:nth-child(5n) {
+  background-position-x: 100%;
+}
+
+.diorama li {
+  position: absolute;
+  width: 3.1%;
+  aspect-ratio: 1;
+  background: #fff3c9;
   border-radius: 50%;
-  transition: background-color 250ms ease;
+  box-shadow: 0 0 0.9rem 0.3rem #ffc845;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 300ms ease;
 }
 
-.loading .push,
-.is-ready p,
-.is-ready ul {
-  display: none;
-}
-
-.is-ready .push {
-  display: inline-flex;
-}
-
-.loading .is-lit {
-  background: #ffe39a;
-  box-shadow: 0 0 0.7rem 0.15rem #ffd37a;
+.diorama .is-lit {
+  opacity: 1;
 }
 
 .leave {

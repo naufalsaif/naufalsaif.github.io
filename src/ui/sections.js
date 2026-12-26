@@ -30,24 +30,27 @@ const ticket = (color, ...children) =>
     el('div', { class: 'ticket__stub', 'aria-hidden': 'true' }),
   );
 
-// Bianglala di tombol dan di layar loading: rodanya berputar, kedelapan gondolanya tetap tegak
+// Bianglala di tombol: rodanya berputar, kedelapan gondolanya tetap tegak
 const wheel = () =>
   el('span', { class: 'wheel', 'aria-hidden': 'true' }, el('b', {}, Array.from({ length: 8 }, (_, i) => el('i', { style: `--i: ${i}` }))));
 
-// Layar loading: bianglala besar yang berputar, dan sepuluh lampu yang menyala mengikuti kemajuannya.
-// Setelah siap, lampunya berganti tombol Mulai. Bukan isi halaman, jadi tidak dikutip mesin pencari (data-nosnippet)
+// Layar loading: diorama pasar malam dari alat/blender/pemuatan.py. Bianglalanya berputar di antara lapis belakang dan depan,
+// dan lampu di bibir panggungnya menyala mengikuti kemajuan. Bukan isi halaman, jadi tidak dikutip mesin pencari
+const LAMPS = [[7.956, 89.888], [14.745, 92.101], [23.396, 93.871], [33.454, 95.107], [44.386, 95.741], [55.614, 95.741], [66.546, 95.107], [76.604, 93.871], [85.255, 92.101], [92.044, 89.888]];
+
 export const renderLoading = () =>
   el(
     'div',
-    { class: 'loading', 'data-nosnippet': true },
-    wheel(),
+    { class: 'loading', 'aria-hidden': 'true', 'data-nosnippet': true },
+    Array.from({ length: 4 }, () => el('span', { class: 'cloud' })),
     el(
       'div',
-      { class: 'loading__ground' },
-      el('p', {}, 'Menyiapkan pasar malam'),
-      el('ul', { 'aria-hidden': 'true' }, Array.from({ length: 10 }, () => el('li'))),
-      el('button', { class: 'push', type: 'button' }, 'Mulai'),
+      { class: 'diorama' },
+      el('div', { class: 'diorama__wheel' }, el('b'), el('div', {}, Array.from({ length: 10 }, (_, i) => el('i', { style: `--i: ${i}` }))), el('b')),
+      el('div', { class: 'diorama__front' }),
+      el('ul', {}, LAMPS.map(([x, y]) => el('li', { style: `left: ${x}%; top: ${y}%` }))),
     ),
+    el('p', {}, 'Menyiapkan pasar malam'),
   ).html;
 
 export const STOPS = [

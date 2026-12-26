@@ -131,42 +131,30 @@ document.querySelector('.stop--gate .push').addEventListener('click', (event) =>
 /* ---------- Suara ---------- */
 
 const audio = createAudio();
-const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 let played = false; // sekali menyala, selanjutnya hanya pengunjung yang mengatur musiknya
-let musicStarted;
-const firstMusic = new Promise((done) => (musicStarted = done));
 
 function setSound(on) {
   audio.play(on);
   soundButton.setAttribute('aria-pressed', on);
-  if (!on) return;
-  played = true;
-  musicStarted();
+  played ||= on;
 }
 
 soundButton.addEventListener('click', () => setSound(!audio.on));
 
-// Musik menyala sejak awal, tetapi browser menahan bunyi sampai pengunjung mengetuk, mengklik, atau menekan tombol.
-// Sentuhan pertama itu biasanya tombol Mulai di layar loading (lihat openFair)
+// Musik menyala sejak awal kalau browsernya mengizinkan. Biasanya browser menahan bunyi sampai pengunjung mengetuk,
+// mengklik, atau menekan tombol, jadi musiknya mulai pada sentuhan pertama itu
 const FIRST_TOUCH = ['click', 'keydown'];
 function beginMusic(event) {
-  const preparing = root.classList.contains('is-loading') && !loading.classList.contains('is-ready'); // musiknya akan tersendat
-  if (preparing || navigator.userActivation?.hasBeenActive === false || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (root.classList.contains('is-loading')) return; // musiknya akan tersendat; dinyalakan oleh openFair
+  if (navigator.userActivation?.hasBeenActive === false || event.ctrlKey || event.altKey || event.metaKey) return;
   for (const type of FIRST_TOUCH) removeEventListener(type, beginMusic);
   if (!soundButton.contains(event.target)) setSound(true); // tombol musiknya sendiri sudah menyalakan
 }
 for (const type of FIRST_TOUCH) addEventListener(type, beginMusic);
 
-// Beberapa browser mengizinkan bunyi tanpa sentuhan, misalnya kalau pengunjungnya sering datang.
 // Dicoba dengan suara kosong sejak halaman dibuka, karena menyiapkan suara bisa butuh setengah detik
 const SILENCE = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA';
 const soundAllowed = new Audio(SILENCE).play().then(() => true, () => false);
-
-async function musicStartsAlone() {
-  const allowed = navigator.userActivation?.hasBeenActive || (await Promise.race([soundAllowed, wait(1000)]));
-  if (allowed) setSound(true);
-  return Boolean(allowed);
-}
 
 /* ---------- Layar loading ---------- */
 
@@ -177,13 +165,9 @@ showProgress(0);
 
 async function openFair() {
   clearTimeout(window.loadingLimit);
-  const waiting = root.classList.contains('is-loading'); // di internet lambat layarnya sudah terbuka sendiri
-  if (!played && !(await musicStartsAlone()) && waiting) {
-    // Tombol Mulai menggantikan lampunya. Tanpa disentuh pun pasar malamnya terbuka sendiri setelah 10 detik
-    loading.classList.add('is-ready');
-    await Promise.race([firstMusic, wait(10000)]);
-  }
   root.classList.remove('is-loading');
+  const allowed = navigator.userActivation?.hasBeenActive || (await soundAllowed);
+  if (allowed && !played) setSound(true);
 }
 
 /* ---------- Dunia 3D ---------- */
