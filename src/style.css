@@ -696,6 +696,16 @@ main {
   transition: background-color 250ms ease;
 }
 
+.loading .push,
+.is-ready p,
+.is-ready ul {
+  display: none;
+}
+
+.is-ready .push {
+  display: inline-flex;
+}
+
 .loading .is-lit {
   background: #ffe39a;
   box-shadow: 0 0 0.7rem 0.15rem #ffd37a;

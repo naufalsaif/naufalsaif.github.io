@@ -35,13 +35,19 @@ const wheel = () =>
   el('span', { class: 'wheel', 'aria-hidden': 'true' }, el('b', {}, Array.from({ length: 8 }, (_, i) => el('i', { style: `--i: ${i}` }))));
 
 // Layar loading: bianglala besar yang berputar, dan sepuluh lampu yang menyala mengikuti kemajuannya.
-// Bukan isi halaman, jadi disembunyikan dari pembaca layar dan tidak dikutip mesin pencari (data-nosnippet)
+// Setelah siap, lampunya berganti tombol Mulai. Bukan isi halaman, jadi tidak dikutip mesin pencari (data-nosnippet)
 export const renderLoading = () =>
   el(
     'div',
-    { class: 'loading', 'aria-hidden': 'true', 'data-nosnippet': true },
+    { class: 'loading', 'data-nosnippet': true },
     wheel(),
-    el('div', { class: 'loading__ground' }, el('p', {}, 'Menyiapkan pasar malam'), el('ul', {}, Array.from({ length: 10 }, () => el('li')))),
+    el(
+      'div',
+      { class: 'loading__ground' },
+      el('p', {}, 'Menyiapkan pasar malam'),
+      el('ul', { 'aria-hidden': 'true' }, Array.from({ length: 10 }, () => el('li'))),
+      el('button', { class: 'push', type: 'button' }, 'Mulai'),
+    ),
   ).html;
 
 export const STOPS = [

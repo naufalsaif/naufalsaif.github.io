@@ -5,6 +5,7 @@ const NOTE = { C: -9, 'C#': -8, D: -7, E: -5, F: -4, 'F#': -3, G: -2, A: 0, B: 2
 const hz = (name) => 440 * 2 ** ((NOTE[name.slice(0, -1)] + (Number(name.at(-1)) - 4) * 12) / 12);
 
 const BEAT = 0.4;
+const VOLUME = 0.7;
 // Tiga ketuk per birama; titik berarti nada sebelumnya masih berbunyi
 const MELODY = `
   B4 D5 G5 | F#5 . D5 | E5 C5 A4 | D5 . . | B4 D5 G5 | A5 . F#5 | G5 . . | . . D5 |
@@ -23,6 +24,7 @@ const HARMONY = 'G D C D G D G G C G D E A D G G'.split(' ');
 export function createAudio() {
   let context = null;
   let master;
+  let faders;
   let timer = 0;
   let nextTime = 0;
   let step = 0;
@@ -59,6 +61,11 @@ export function createAudio() {
     }
   }
 
+  // Dua pengatur volume berurutan membuat awalnya sangat pelan, lalu naik halus tanpa hentakan
+  function fade(volume, seconds) {
+    for (const { gain } of faders) gain.setTargetAtTime(Math.sqrt(volume), context.currentTime, seconds);
+  }
+
   return {
     get on() {
       return on;
@@ -70,17 +77,17 @@ export function createAudio() {
       if (on) {
         if (!context) {
           context = new AudioContext();
-          master = context.createGain();
-          master.connect(context.destination);
+          faders = [new GainNode(context, { gain: 0 }), new GainNode(context, { gain: 0 })];
+          master = faders[0];
+          master.connect(faders[1]).connect(context.destination);
         }
         context.resume();
-        master.gain.cancelScheduledValues(context.currentTime);
-        master.gain.setTargetAtTime(0.7, context.currentTime, 0.4);
+        fade(VOLUME, 2); // terdengar penuh setelah sekitar 6 detik
         nextTime = context.currentTime + 0.1;
         timer = setInterval(schedule, 120);
       } else {
         clearInterval(timer);
-        master.gain.setTargetAtTime(0, context.currentTime, 0.08);
+        fade(0, 0.1);
       }
     },
 

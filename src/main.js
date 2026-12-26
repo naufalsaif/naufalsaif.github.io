@@ -7,6 +7,7 @@ const root = document.documentElement;
 const main = document.querySelector('main');
 const canvas = document.querySelector('#fair');
 const leave = document.querySelector('.leave');
+const loading = document.querySelector('.loading');
 const soundButton = document.querySelector('.bar__sound');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -130,42 +131,62 @@ document.querySelector('.stop--gate .push').addEventListener('click', (event) =>
 /* ---------- Suara ---------- */
 
 const audio = createAudio();
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+let played = false; // sekali menyala, selanjutnya hanya pengunjung yang mengatur musiknya
+let musicStarted;
+const firstMusic = new Promise((done) => (musicStarted = done));
+
 function setSound(on) {
   audio.play(on);
   soundButton.setAttribute('aria-pressed', on);
+  if (!on) return;
+  played = true;
+  musicStarted();
 }
 
-// Pilihan pengunjung diingat untuk kunjungan berikutnya. Penyimpanan bisa ditolak browser, misalnya di mode penyamaran
-function silence(muted) {
-  try {
-    if (muted !== undefined) localStorage.setItem('musik', muted ? 'mati' : 'nyala');
-    return localStorage.getItem('musik') === 'mati';
-  } catch {
-    return false;
-  }
-}
+soundButton.addEventListener('click', () => setSound(!audio.on));
 
-soundButton.addEventListener('click', () => {
-  setSound(!audio.on);
-  silence(!audio.on);
-});
-
-// Musik menyala sejak awal. Browser menahan bunyi sampai pengunjung mengetuk, mengklik, atau menekan tombol pertama kali
+// Musik menyala sejak awal, tetapi browser menahan bunyi sampai pengunjung mengetuk, mengklik, atau menekan tombol.
+// Sentuhan pertama itu biasanya tombol Mulai di layar loading (lihat openFair)
 const FIRST_TOUCH = ['click', 'keydown'];
 function beginMusic(event) {
-  if (navigator.userActivation?.hasBeenActive === false || event.ctrlKey || event.altKey || event.metaKey) return;
+  const preparing = root.classList.contains('is-loading') && !loading.classList.contains('is-ready'); // musiknya akan tersendat
+  if (preparing || navigator.userActivation?.hasBeenActive === false || event.ctrlKey || event.altKey || event.metaKey) return;
   for (const type of FIRST_TOUCH) removeEventListener(type, beginMusic);
   if (!soundButton.contains(event.target)) setSound(true); // tombol musiknya sendiri sudah menyalakan
 }
-if (!silence()) for (const type of FIRST_TOUCH) addEventListener(type, beginMusic);
+for (const type of FIRST_TOUCH) addEventListener(type, beginMusic);
 
-/* ---------- Dunia 3D ---------- */
+// Beberapa browser mengizinkan bunyi tanpa sentuhan, misalnya kalau pengunjungnya sering datang.
+// Dicoba dengan suara kosong sejak halaman dibuka, karena menyiapkan suara bisa butuh setengah detik
+const SILENCE = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA';
+const soundAllowed = new Audio(SILENCE).play().then(() => true, () => false);
 
-const loading = document.querySelector('.loading');
+async function musicStartsAlone() {
+  const allowed = navigator.userActivation?.hasBeenActive || (await Promise.race([soundAllowed, wait(1000)]));
+  if (allowed) setSound(true);
+  return Boolean(allowed);
+}
+
+/* ---------- Layar loading ---------- */
+
 loading.addEventListener('wheel', (event) => event.preventDefault(), { passive: false }); // halaman di baliknya jangan ikut bergulir
 const bulbs = [...loading.querySelectorAll('li')];
 const showProgress = (part) => bulbs.forEach((bulb, i) => i <= part * bulbs.length && bulb.classList.add('is-lit'));
 showProgress(0);
+
+async function openFair() {
+  clearTimeout(window.loadingLimit);
+  const waiting = root.classList.contains('is-loading'); // di internet lambat layarnya sudah terbuka sendiri
+  if (!played && !(await musicStartsAlone()) && waiting) {
+    // Tombol Mulai menggantikan lampunya. Tanpa disentuh pun pasar malamnya terbuka sendiri setelah 10 detik
+    loading.classList.add('is-ready');
+    await Promise.race([firstMusic, wait(10000)]);
+  }
+  root.classList.remove('is-loading');
+}
+
+/* ---------- Dunia 3D ---------- */
 
 startWorld().catch((error) => {
   // Tanpa WebGL halaman tetap bisa dibaca seperti biasa, dengan foto pembuka
@@ -222,7 +243,7 @@ async function startWorld() {
   }
   requestAnimationFrame(frame);
   root.classList.add('has-3d');
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-loading')));
+  requestAnimationFrame(() => requestAnimationFrame(openFair));
   canvas.addEventListener('webglcontextlost', () => root.classList.remove('has-3d'));
   canvas.addEventListener('webglcontextrestored', () => root.classList.add('has-3d'));
 }

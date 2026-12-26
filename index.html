@@ -16,7 +16,7 @@
       if (window.WebGL2RenderingContext) {
         const { classList } = document.documentElement;
         classList.add('is-loading');
-        setTimeout(() => classList.remove('is-loading'), 15000);
+        window.loadingLimit = setTimeout(() => classList.remove('is-loading'), 15000);
       }
     </script>
     <link rel="preload" as="image" href="/src/assets/papan/roda-besar.webp" fetchpriority="high" />
