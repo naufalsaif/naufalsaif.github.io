@@ -141,20 +141,43 @@ function setSound(on) {
 
 soundButton.addEventListener('click', () => setSound(!audio.on));
 
-// Musik menyala sejak awal kalau browsernya mengizinkan. Biasanya browser menahan bunyi sampai pengunjung mengetuk,
-// mengklik, atau menekan tombol, jadi musiknya mulai pada sentuhan pertama itu
-const FIRST_TOUCH = ['click', 'keydown'];
-function beginMusic(event) {
-  if (root.classList.contains('is-loading')) return; // musiknya akan tersendat; dinyalakan oleh openFair
-  if (navigator.userActivation?.hasBeenActive === false || event.ctrlKey || event.altKey || event.metaKey) return;
-  for (const type of FIRST_TOUCH) removeEventListener(type, beginMusic);
-  if (!soundButton.contains(event.target)) setSound(true); // tombol musiknya sendiri sudah menyalakan
+// Musik menyala begitu layar loading terbuka. Kebanyakan browser menahan bunyi sampai pengunjung mengetuk, mengklik,
+// atau menekan tombol, jadi layar loading mengajaknya mengetuk. Tanpa itu, musiknya mulai pada sentuhan pertama setelahnya
+const caption = loading.querySelector('p');
+const preparing = caption.textContent;
+let touched = false;
+
+const FIRST_TOUCH = ['touchend', 'mousedown', 'click', 'keydown'];
+function firstTouch(event) {
+  if (navigator.userActivation?.hasBeenActive === false || event.ctrlKey || event.altKey || event.metaKey) return; // menggeser layar tidak dihitung
+  touched = true;
+  audio.unlock().then(() => FIRST_TOUCH.forEach((type) => removeEventListener(type, firstTouch)));
+  caption.textContent = preparing;
+  if (root.classList.contains('is-loading') || played || soundButton.contains(event.target)) return; // tombol musiknya menyalakan sendiri
+  setSound(true);
 }
-for (const type of FIRST_TOUCH) addEventListener(type, beginMusic);
+for (const type of FIRST_TOUCH) addEventListener(type, firstTouch);
 
 // Dicoba dengan suara kosong sejak halaman dibuka, karena menyiapkan suara bisa butuh setengah detik
 const SILENCE = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA';
 const soundAllowed = new Audio(SILENCE).play().then(() => true, () => false);
+soundAllowed.then((allowed) => {
+  if (!allowed && !touched) caption.textContent = phone.matches ? 'Ketuk layar untuk musik' : 'Klik di mana saja untuk musik';
+});
+
+// Layar loading terbuka saat 3D siap, atau setelah 15 detik di internet lambat (lihat index.html)
+const opened = new Promise((done) => {
+  if (!root.classList.contains('is-loading')) return done();
+  new MutationObserver((_, watcher) => {
+    if (root.classList.contains('is-loading')) return;
+    watcher.disconnect();
+    done();
+  }).observe(root, { attributeFilter: ['class'] });
+});
+opened.then(async () => {
+  const allowed = touched || navigator.userActivation?.hasBeenActive || (await soundAllowed);
+  if (allowed && !played) setSound(true);
+});
 
 /* ---------- Layar loading ---------- */
 
@@ -163,11 +186,9 @@ const bulbs = [...loading.querySelectorAll('li')];
 const showProgress = (part) => bulbs.forEach((bulb, i) => i <= part * bulbs.length && bulb.classList.add('is-lit'));
 showProgress(0);
 
-async function openFair() {
+function openFair() {
   clearTimeout(window.loadingLimit);
   root.classList.remove('is-loading');
-  const allowed = navigator.userActivation?.hasBeenActive || (await soundAllowed);
-  if (allowed && !played) setSound(true);
 }
 
 /* ---------- Dunia 3D ---------- */

@@ -66,22 +66,29 @@ export function createAudio() {
     for (const { gain } of faders) gain.setTargetAtTime(Math.sqrt(volume), context.currentTime, seconds);
   }
 
+  // Safari hanya membuka suara tepat saat layar disentuh, jadi ini bisa dipanggil lebih dulu. Belum ada yang terdengar
+  function unlock() {
+    if (!context) {
+      context = new AudioContext();
+      faders = [new GainNode(context, { gain: 0 }), new GainNode(context, { gain: 0 })];
+      master = faders[0];
+      master.connect(faders[1]).connect(context.destination);
+    }
+    return context.resume();
+  }
+
   return {
     get on() {
       return on;
     },
 
+    unlock,
+
     play(wanted) {
       if (on === wanted) return;
       on = wanted;
       if (on) {
-        if (!context) {
-          context = new AudioContext();
-          faders = [new GainNode(context, { gain: 0 }), new GainNode(context, { gain: 0 })];
-          master = faders[0];
-          master.connect(faders[1]).connect(context.destination);
-        }
-        context.resume();
+        unlock();
         fade(VOLUME, 2); // terdengar penuh setelah sekitar 6 detik
         nextTime = context.currentTime + 0.1;
         timer = setInterval(schedule, 120);
