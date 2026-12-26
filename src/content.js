@@ -12,6 +12,7 @@ export const content = {
     judul: 'Muhammad Naufal Saif Alfauzan – Full Stack Developer di Bogor',
     deskripsi: 'Portofolio Muhammad Naufal Saif Alfauzan, Full Stack Developer dari Bogor: aplikasi web dan mobile dengan Laravel, React, dan React Native.',
     panggilan: 'Naufal Saif',
+    diperbarui: '2026-12-26', // ganti setiap kali isi halaman ini diubah; Google memakainya untuk tahu kapan perlu membaca ulang
     kota: 'Bogor',
     kampus: 'Universitas Bina Insani',
     pekerjaan: { jabatan: 'Full Stack Web Developer', tempat: 'RS UMMI', mulai: '2026-08', selesai: '2027-02' },

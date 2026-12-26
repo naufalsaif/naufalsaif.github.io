@@ -28,6 +28,11 @@ export function createAudio() {
   let step = 0;
   let on = false;
 
+  // Musik berhenti sejenak saat pengunjung membuka tab atau aplikasi lain
+  document.addEventListener('visibilitychange', () => {
+    if (on) document.hidden ? context.suspend() : context.resume();
+  });
+
   function tine(freq, when, volume, length) {
     for (const [ratio, level, decay] of [[1, 1, 1], [3, 0.22, 0.5], [6.27, 0.07, 0.2]]) {
       const osc = context.createOscillator();
@@ -55,8 +60,13 @@ export function createAudio() {
   }
 
   return {
-    toggle() {
-      on = !on;
+    get on() {
+      return on;
+    },
+
+    play(wanted) {
+      if (on === wanted) return;
+      on = wanted;
       if (on) {
         if (!context) {
           context = new AudioContext();
@@ -65,14 +75,13 @@ export function createAudio() {
         }
         context.resume();
         master.gain.cancelScheduledValues(context.currentTime);
-        master.gain.setTargetAtTime(0.7, context.currentTime, 0.1);
+        master.gain.setTargetAtTime(0.7, context.currentTime, 0.4);
         nextTime = context.currentTime + 0.1;
         timer = setInterval(schedule, 120);
       } else {
         clearInterval(timer);
         master.gain.setTargetAtTime(0, context.currentTime, 0.08);
       }
-      return on;
     },
 
     pop() {

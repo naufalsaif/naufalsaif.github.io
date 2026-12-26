@@ -1,6 +1,6 @@
 // Merakit pasar malam dan menjalankannya setiap frame.
 import * as THREE from 'three';
-import { cancelDownloads } from './assets.js';
+import { cancelDownloads, watchDownloads } from './assets.js';
 import { bulbUniforms, clamp, lerp } from './kit.js';
 import { createSky } from './sky.js';
 import { createGround } from './ground.js';
@@ -36,7 +36,8 @@ export const PATHS = [
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
-export async function createWorld({ canvas, content, reduced, onBurst }) {
+export async function createWorld({ canvas, content, reduced, onBurst, onProgress }) {
+  watchDownloads((part) => onProgress(part * 0.7));
   // Huruf papan nama harus siap sebelum digambar ke papan
   await Promise.race([document.fonts.load('400 40px Caprasimo'), wait(2500)]).catch(() => {});
 
@@ -89,9 +90,10 @@ export async function createWorld({ canvas, content, reduced, onBurst }) {
   becak.rotation.y = 0.85;
   const taken = [[-9, 1.5, 3], [-4, -17, 8.4], [9.5, -3, 7.6], [14.5, -11, 2.6], ...STALLS.map(({ at }) => [...at, 4.6]), ...village.spots];
   const garden = await createGarden(ground, taken);
+  onProgress(0.75);
   scene.add(hills, ground.group, gate.group, wheel.group, carousel.group, board.group, booth.group, stalls, village.group, festive.group, becak, garden);
 
-  // Pengunjung menyusul; halaman menampilkan foto pembuka sampai semuanya siap
+  // Pengunjung menyusul; halaman menampilkan layar loading sampai semuanya siap
   let visitors = null;
   const ready = visiting
     .then(async (crowd) => {
@@ -229,10 +231,11 @@ export async function createWorld({ canvas, content, reduced, onBurst }) {
       if (on) wheel.startRide();
       else wheel.stopRide();
     },
-    // Semua wahana dan orang digambar sekali di balik foto pembuka, supaya tidak tersendat saat pertama kali terlihat
+    // Semua wahana dan orang digambar sekali di balik layar loading, supaya tidak tersendat saat pertama kali terlihat
     async prepare() {
       const nextFrame = () => Promise.race([new Promise(requestAnimationFrame), wait(100)]);
       await renderer.compileAsync(scene, camera);
+      onProgress(0.85);
       const from = rig.progress;
       for (let p = 4; p >= 0; p -= 0.5) {
         rig.jump((state.target = p));
@@ -242,7 +245,8 @@ export async function createWorld({ canvas, content, reduced, onBurst }) {
       rig.jump((state.target = from));
       await Promise.race([ready, wait(8000)]); // orang-orangnya bisa datang belakangan
       render(0);
-      renderer.getContext().finish(); // foto pembuka baru dilepas setelah gambar ini benar-benar selesai
+      renderer.getContext().finish(); // layar loading baru dibuka setelah gambar ini benar-benar selesai
+      onProgress(1);
     },
     info: () => ({ ...renderer.info.render, ratio: quality.ratio }),
   };

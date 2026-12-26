@@ -8,7 +8,20 @@
     <link rel="canonical" href="https://naufalsaif.my.id/" />
     <!-- GitHub Pages menampilkan berkas mentah repo ini, jadi pengunjungnya diantar ke website yang sebenarnya -->
     <script>if (location.hostname.endsWith('github.io')) location.replace('https://naufalsaif.my.id/' + location.hash);</script>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23d63a2b' stroke-width='3'%3E%3Ccircle cx='16' cy='14' r='11'/%3E%3Cpath d='M5 14h22M16 3v22M16 14 8 31M16 14l8 17'/%3E%3C/g%3E%3Ccircle cx='16' cy='14' r='4' fill='%23f0b429'/%3E%3C/svg%3E" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Layar loading: tampil selama 3D disiapkan, paling lama 15 detik. Tanpa JavaScript atau WebGL tidak muncul sama sekali -->
+    <script>
+      if (window.WebGL2RenderingContext) {
+        const { classList } = document.documentElement;
+        classList.add('is-loading');
+        setTimeout(() => classList.remove('is-loading'), 15000);
+      }
+    </script>
+    <link rel="preload" as="image" href="/src/assets/papan/roda-besar.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/src/assets/papan/gondola-besar.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/src/assets/papan/kaki-besar.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Caprasimo: huruf gemuk ala papan nama 70-an. Atkinson Hyperlegible: dirancang agar mudah dibaca. -->
@@ -23,7 +36,7 @@
     <div class="cover" aria-hidden="true">
       <picture>
         <source media="(max-width: 760px), (max-aspect-ratio: 9/10)" srcset="/src/assets/sampul-tegak.webp" />
-        <img src="/src/assets/sampul-lebar.webp" alt="" fetchpriority="high" />
+        <img src="/src/assets/sampul-lebar.webp" alt="" fetchpriority="low" />
       </picture>
       <canvas></canvas>
     </div>
@@ -43,6 +56,7 @@
     </header>
     <main><!--isi--></main>
     <button class="leave push push--cream" type="button" hidden>Turun dari bianglala</button>
+    <!--loading-->
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

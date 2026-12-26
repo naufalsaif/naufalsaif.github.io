@@ -19,10 +19,41 @@ export const picture = (name) => new THREE.ImageLoader().loadAsync(url(`${name}$
 const early = {};
 const stop = new AbortController();
 export const cancelDownloads = () => stop.abort();
+
+const arrived = {}; // bagian yang sudah terunduh dari tiap berkas, 0 sampai 1
+let report = () => {};
+export function watchDownloads(listen) {
+  report = () => {
+    const parts = Object.values(arrived);
+    listen(parts.reduce((sum, part) => sum + part, 0) / parts.length);
+  };
+  report();
+}
+
+async function download(name) {
+  arrived[name] = 0;
+  const response = await fetch(url(`${name}.bin`), { signal: stop.signal });
+  if (!response.ok) throw new Error(`${name}: ${response.status}`);
+  const size = Number(response.headers.get('content-length')) || Infinity;
+  let bytes = 0;
+  const counter = new TransformStream({
+    transform(chunk, next) {
+      bytes += chunk.byteLength;
+      arrived[name] = Math.min(1, bytes / size);
+      report();
+      next.enqueue(chunk);
+    },
+  });
+  const data = await new Response(response.body.pipeThrough(counter)).arrayBuffer();
+  arrived[name] = 1;
+  report();
+  return data;
+}
+
 for (const path of Object.keys(files)) {
   const name = path.match(/([\w-]+)\.bin$/)?.[1];
   if (!name || name.endsWith('-dalam')) continue;
-  early[name] = fetch(files[path], { signal: stop.signal });
+  early[name] = download(name);
   early[name].catch(() => {}); // dilaporkan saat berkasnya dipakai
 }
 const sheets = Promise.all([picture('ubin-warna'), picture('ubin-arah')]);
@@ -219,9 +250,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 // Berkas .bin adalah GLB yang dimampatkan gzip; hosting biasanya tidak memampatkan GLB sendiri
 async function open(name) {
-  const response = await (early[name] ?? fetch(url(`${name}.bin`)));
-  if (!response.ok) throw new Error(`${name}: ${response.status}`);
-  let data = await response.arrayBuffer();
+  let data = await (early[name] ?? download(name));
   if (new DataView(data).getUint16(0) === 0x1f8b) {
     if ('DecompressionStream' in window) data = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     else data = (await import('three/addons/libs/fflate.module.js')).gunzipSync(new Uint8Array(data)).buffer;

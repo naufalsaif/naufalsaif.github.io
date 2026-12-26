@@ -15,8 +15,8 @@ function staticPage() {
     transformIndexHtml: {
       order: 'pre',
       async handler(html) {
-        const { content, renderNav, renderSections, renderHead } = await load();
-        const page = html.replace('<!--menu-->', renderNav).replace('<!--isi-->', () => renderSections(content));
+        const { content, renderNav, renderSections, renderLoading, renderHead } = await load();
+        const page = html.replace('<!--menu-->', renderNav).replace('<!--isi-->', () => renderSections(content)).replace('<!--loading-->', renderLoading);
         return { html: page, tags: renderHead(content) };
       },
     },

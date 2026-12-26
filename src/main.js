@@ -130,23 +130,54 @@ document.querySelector('.stop--gate .push').addEventListener('click', (event) =>
 /* ---------- Suara ---------- */
 
 const audio = createAudio();
+function setSound(on) {
+  audio.play(on);
+  soundButton.setAttribute('aria-pressed', on);
+}
+
+// Pilihan pengunjung diingat untuk kunjungan berikutnya. Penyimpanan bisa ditolak browser, misalnya di mode penyamaran
+function silence(muted) {
+  try {
+    if (muted !== undefined) localStorage.setItem('musik', muted ? 'mati' : 'nyala');
+    return localStorage.getItem('musik') === 'mati';
+  } catch {
+    return false;
+  }
+}
+
 soundButton.addEventListener('click', () => {
-  soundButton.setAttribute('aria-pressed', audio.toggle());
+  setSound(!audio.on);
+  silence(!audio.on);
 });
+
+// Musik menyala sejak awal. Browser menahan bunyi sampai pengunjung mengetuk, mengklik, atau menekan tombol pertama kali
+const FIRST_TOUCH = ['click', 'keydown'];
+function beginMusic(event) {
+  if (navigator.userActivation?.hasBeenActive === false || event.ctrlKey || event.altKey || event.metaKey) return;
+  for (const type of FIRST_TOUCH) removeEventListener(type, beginMusic);
+  if (!soundButton.contains(event.target)) setSound(true); // tombol musiknya sendiri sudah menyalakan
+}
+if (!silence()) for (const type of FIRST_TOUCH) addEventListener(type, beginMusic);
 
 /* ---------- Dunia 3D ---------- */
 
+const loading = document.querySelector('.loading');
+loading.addEventListener('wheel', (event) => event.preventDefault(), { passive: false }); // halaman di baliknya jangan ikut bergulir
+const bulbs = [...loading.querySelectorAll('li')];
+const showProgress = (part) => bulbs.forEach((bulb, i) => i <= part * bulbs.length && bulb.classList.add('is-lit'));
+showProgress(0);
+
 startWorld().catch((error) => {
-  // Tanpa WebGL halaman tetap bisa dibaca seperti biasa
+  // Tanpa WebGL halaman tetap bisa dibaca seperti biasa, dengan foto pembuka
   console.warn('Tampilan 3D tidak tersedia:', error);
-  root.classList.remove('has-3d');
+  root.classList.remove('has-3d', 'is-loading');
 });
 
 async function startWorld() {
   const { createWorld } = await worldScript;
-  // Foto pembuka tampil dulu, karena menyiapkan WebGL menahan layar sekitar setengah detik
+  // Layar loading tampil dulu, karena menyiapkan WebGL menahan layar sekitar setengah detik
   await Promise.race([new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))), new Promise((done) => setTimeout(done, 300))]);
-  const world = await createWorld({ canvas, content, reduced, onBurst: () => audio.pop() });
+  const world = await createWorld({ canvas, content, reduced, onBurst: () => audio.pop(), onProgress: showProgress });
   if (import.meta.env.DEV) window.__fair = world;
 
   const resize = () => {
@@ -191,6 +222,7 @@ async function startWorld() {
   }
   requestAnimationFrame(frame);
   root.classList.add('has-3d');
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-loading')));
   canvas.addEventListener('webglcontextlost', () => root.classList.remove('has-3d'));
   canvas.addEventListener('webglcontextrestored', () => root.classList.add('has-3d'));
 }

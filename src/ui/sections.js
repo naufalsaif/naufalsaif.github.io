@@ -30,9 +30,19 @@ const ticket = (color, ...children) =>
     el('div', { class: 'ticket__stub', 'aria-hidden': 'true' }),
   );
 
-// Bianglala kecil di tombolnya: rodanya berputar, kedelapan gondolanya tetap tegak
+// Bianglala di tombol dan di layar loading: rodanya berputar, kedelapan gondolanya tetap tegak
 const wheel = () =>
   el('span', { class: 'wheel', 'aria-hidden': 'true' }, el('b', {}, Array.from({ length: 8 }, (_, i) => el('i', { style: `--i: ${i}` }))));
+
+// Layar loading: bianglala besar yang berputar, dan sepuluh lampu yang menyala mengikuti kemajuannya.
+// Bukan isi halaman, jadi disembunyikan dari pembaca layar dan tidak dikutip mesin pencari (data-nosnippet)
+export const renderLoading = () =>
+  el(
+    'div',
+    { class: 'loading', 'aria-hidden': 'true', 'data-nosnippet': true },
+    wheel(),
+    el('div', { class: 'loading__ground' }, el('p', {}, 'Menyiapkan pasar malam'), el('ul', {}, Array.from({ length: 10 }, () => el('li')))),
+  ).html;
 
 export const STOPS = [
   { id: 'gerbang', label: 'Awal' },

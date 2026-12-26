@@ -28,20 +28,21 @@ export function renderHead(content) {
 
 // Siapa orangnya, apa keahliannya, dan apa karyanya. Hanya memuat hal yang juga terbaca di halaman.
 function schema(content) {
-  const { alamat, judul, deskripsi, panggilan, kota, kampus, pekerjaan, sertifikat } = content.pencarian;
+  const { alamat, judul, deskripsi, panggilan, diperbarui, kota, kampus, pekerjaan, sertifikat } = content.pencarian;
   const [site, page, person] = ['situs', 'halaman', 'orang'].map((id) => `${alamat}#${id}`);
   const skills = [...content.keahlian.flatMap((group) => group.isi), ...content.proyek.flatMap((project) => project.teknologi)];
   return {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebSite', '@id': site, url: alamat, name: readable(content.nama), alternateName: panggilan, inLanguage: 'id', publisher: { '@id': person } },
-      { '@type': 'ProfilePage', '@id': page, url: alamat, name: judul, description: deskripsi, inLanguage: 'id', isPartOf: { '@id': site }, mainEntity: { '@id': person } },
+      { '@type': 'ProfilePage', '@id': page, url: alamat, name: judul, description: deskripsi, inLanguage: 'id', dateModified: `${diperbarui}T00:00:00+07:00`, isPartOf: { '@id': site }, mainEntity: { '@id': person } },
       {
         '@type': 'Person',
         '@id': person,
         name: readable(content.nama),
         alternateName: panggilan,
         url: alamat,
+        ...(content.foto && { image: alamat + content.foto }),
         jobTitle: readable(content.peran),
         worksFor: {
           '@type': 'OrganizationRole',
@@ -79,13 +80,13 @@ function schema(content) {
 }
 
 export function renderSitemap(content) {
-  const { alamat } = content.pencarian;
+  const { alamat, diperbarui } = content.pencarian;
   const images = ['pratinjau.jpg', ...content.proyek.map((project) => project.tayangan)].filter((file) => /\.(webp|png|jpe?g)$/i.test(file));
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>${alamat}</loc>
-    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>
+    <lastmod>${diperbarui}</lastmod>
 ${images.map((file) => `    <image:image><image:loc>${alamat}${file}</image:loc></image:image>`).join('\n')}
   </url>
 </urlset>

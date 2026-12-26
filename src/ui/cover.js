@@ -1,4 +1,4 @@
-// Foto pembuka: tampil sejak detik pertama, lalu digantikan pasar malam 3D.
+// Foto pembuka: menggantikan pasar malam 3D kalau 3D-nya lama sekali siap atau tidak didukung.
 // Papan di fotonya kosong; nama dan pekerjaan ditulis di sini supaya selalu mengikuti content.js.
 import { fitText } from './fitText.js';
 
